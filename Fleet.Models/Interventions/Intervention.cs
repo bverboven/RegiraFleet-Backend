@@ -1,7 +1,7 @@
-using Regira.Entities.Attributes;
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 using Regira.Entities.Attachments.Abstractions;
+using Regira.Entities.Attributes;
 using Regira.Entities.Models.Abstractions;
 using Regira.Fleet.Models.Abstractions;
 using Regira.Fleet.Models.EntityLabels;
@@ -39,6 +39,8 @@ public class Intervention : IFleetEntity, IHasConcurrencyToken, IEntityWithSeria
 
     public Vehicle? Vehicle { get; set; }
     public Operator? Operator { get; set; }
+    // saved with the intervention: InterventionPrepper gives it the id of the stored invoice
+    [WriteNested]
     public Invoice? Invoice { get; set; }
     public InterventionType? InterventionType { get; set; }
     public ICollection<InterventionAction>? Actions { get; set; }

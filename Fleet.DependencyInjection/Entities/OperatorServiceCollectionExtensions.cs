@@ -6,7 +6,7 @@ using Regira.Entities.Models;
 using Regira.Fleet.Core.Abstractions;
 using Regira.Fleet.Core.Constants;
 using Regira.Fleet.Data;
-using Regira.Fleet.Data.Extensions;
+using Regira.Entities.Extensions;
 using Regira.Fleet.DependencyInjection.Postgres;
 using Regira.Fleet.Entities.InterventionOperators.Normalizers;
 using Regira.Fleet.Entities.InterventionOperators.Operators;
@@ -37,10 +37,10 @@ public static class OperatorServiceCollectionExtensions
                 e.AddIncludes<OperatorIncludingQueryBuilder>();
                 e.SortBy((query, _) => query.OrderBy(x => x.NormalizedTitle));
 
-                e.Related(item => item.Addresses, item => item.Addresses?.Prepare());
-                e.Related(item => item.ContactData, item => item.ContactData?.Prepare());
-                e.Related(item => item.Labels, item => item.Labels?.Prepare());
-                e.Related(item => item.InterventionTypes, item => item.InterventionTypes?.Prepare());
+                e.Related(item => item.Addresses, item => item.Addresses?.SetSortOrder());
+                e.Related(item => item.ContactData, item => item.ContactData?.SetSortOrder());
+                e.Related(item => item.Labels);
+                e.Related(item => item.InterventionTypes);
                 e.HasAttachments(item => item.Attachments, a => a.AddValidator<AttachmentOwnerValidator<OperatorAttachment, Operator>>());
 
                 e.AddValidator<OperatorReferenceValidator>();

@@ -15,10 +15,8 @@ using Regira.IO.Storage.FileSystem;
 using Regira.Licensing.DependencyInjection;
 using Regira.Office.Excel.Abstractions;
 using Regira.Office.Mail.MailGun;
-using Regira.Security.Abstractions;
 using Regira.Security.Authentication.Web.Models;
 using Regira.Security.Authentication.Web.OpenApi.Transformers;
-using Regira.Security.Encryption;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -86,8 +84,7 @@ public static class HostingExtensions
                 options.AddDocumentTransformer<AuthenticationSchemeDocumentTransformer>();
             })
             // necessary services
-            .AddHttpContextAccessor()
-            .AddTransient<IEncrypter, SymmetricEncrypter>();
+            .AddHttpContextAccessor();
 
         return services;
     }

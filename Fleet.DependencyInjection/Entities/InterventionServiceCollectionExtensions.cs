@@ -7,7 +7,6 @@ using Regira.Entities.Models;
 using Regira.Fleet.Core.Constants;
 using Regira.Fleet.Core.Normalizing;
 using Regira.Fleet.Data;
-using Regira.Fleet.Data.Extensions;
 using Regira.Fleet.DependencyInjection.Postgres;
 using Regira.Fleet.Entities.Interventions;
 using Regira.Fleet.Entities.Interventions.Normalizers;
@@ -33,7 +32,7 @@ public static class InterventionServiceCollectionExtensions
                     ? e.AddFilter<InterventionTypePostgresLikeQueryFilter>()
                     : e.AddFilter<InterventionTypeLikeQueryFilter>();
                 e.Includes((query, _) => query.Include(x => x.Translations).OrderBy(x => x.Title));
-                e.Related(item => item.Translations, item => item.Translations?.Prepare());
+                e.Related(item => item.Translations);
             })
             // Intervention
             .For<Intervention, InterventionSearchObject, InterventionSortBy, InterventionIncludes>(e =>
@@ -53,7 +52,7 @@ public static class InterventionServiceCollectionExtensions
                 e.AddPrepper<InterventionPrepper>();
                 e.AddValidator<InterventionReferenceValidator>();
 
-                e.Related(item => item.Labels, item => item.Labels?.Prepare());
+                e.Related(item => item.Labels);
                 e.HasAttachments(item => item.Attachments, a => a.AddValidator<AttachmentOwnerValidator<InterventionAttachment, Intervention>>());
 
                 //e.UseMapping<InterventionDto, InterventionInputDto>();

@@ -16,7 +16,7 @@
 
   <ItemGroup>
 	<PackageReference Include="MySql.EntityFrameworkCore" Version="10.0.12" />
-	<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.13" />
+	<PackageReference Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.16" />
   </ItemGroup>
 
 </Project>
