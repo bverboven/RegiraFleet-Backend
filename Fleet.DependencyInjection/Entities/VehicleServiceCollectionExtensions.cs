@@ -30,6 +30,7 @@ public static class VehicleServiceCollectionExtensions
                 _ = dbType == DataBaseTypes.PostgreSQL
                     ? e.AddFilter<BrandPostgresQueryFilter>()
                     : e.AddFilter<BrandQueryFilter>();
+                e.SortBy((query, _) => query.OrderBy(x => x.Title));
             })
             // VehicleType
             .For<VehicleType, VehicleTypeSearchObject, EntitySortBy, EntityIncludes>(e =>
@@ -38,6 +39,7 @@ public static class VehicleServiceCollectionExtensions
                 _ = dbType == DataBaseTypes.PostgreSQL
                     ? e.AddFilter<VehicleTypePostgresQueryFilter>()
                     : e.AddFilter<VehicleTypeQueryFilter>();
+                e.SortBy((query, _) => query.OrderBy(x => x.Title));
                 e.Related(item => item.Translations);
             })
             // Vehicle

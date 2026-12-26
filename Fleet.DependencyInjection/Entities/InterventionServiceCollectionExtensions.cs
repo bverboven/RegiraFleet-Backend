@@ -31,7 +31,8 @@ public static class InterventionServiceCollectionExtensions
                 _ = dbType == DataBaseTypes.PostgreSQL
                     ? e.AddFilter<InterventionTypePostgresLikeQueryFilter>()
                     : e.AddFilter<InterventionTypeLikeQueryFilter>();
-                e.Includes((query, _) => query.Include(x => x.Translations).OrderBy(x => x.Title));
+                e.SortBy((query, _) => query.OrderBy(x => x.Title));
+                e.Includes((query, _) => query.Include(x => x.Translations));
                 e.Related(item => item.Translations);
             })
             // Intervention
