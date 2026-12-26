@@ -22,7 +22,7 @@ The headline feature of this sample is **database portability**: the exact same 
 
 | Layer | Technology |
 |---|---|
-| Framework | .NET 10 / ASP.NET Core |
+| Framework | .NET 11 / ASP.NET Core |
 | ORM | [Entity Framework Core](https://www.nuget.org/packages/microsoft.entityframeworkcore/) |
 | Databases | SQL Server · PostgreSQL · MySQL (interchangeable, see below) |
 | DTO mapping | [Mapster](https://www.nuget.org/packages/Mapster/) via `Regira.Entities.Mapping.Mapster` |
