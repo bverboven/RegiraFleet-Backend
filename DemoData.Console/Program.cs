@@ -11,8 +11,6 @@ using Regira.Fleet.Identity.DependencyInjection;
 using Regira.Fleet.Tenants;
 using Regira.IO.Storage.FileSystem;
 using Regira.Licensing.DependencyInjection;
-using Regira.Security.Abstractions;
-using Regira.Security.Encryption;
 
 // prevent date errors in Postgres
 AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
@@ -68,7 +66,6 @@ static void ConfigureServices(HostBuilderContext context, IServiceCollection ser
 
     services
         .UseRegira(config)
-        .AddTransient<IEncrypter, SymmetricEncrypter>()
         .AddTransient<DataSeeder>()
         .AddTransient<AccountSeeder>();
 

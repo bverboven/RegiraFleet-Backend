@@ -17,9 +17,13 @@ public static class TenantServiceCollectionExtensions
             {
                 e.AddFilter<TenantFilteredQueryBuilder>();
                 e.AddIncludes<TenantIncludableQueryBuilder>();
+                e.SortBy((query, _) => query.OrderBy(x => x.Title));
                 e.Related<TenantSubscription, int>(c => c.Subscriptions);
             })
-            .For<TenantSubscription, int, TenantSubscriptionSearchObject>();
+            .For<TenantSubscription, int, TenantSubscriptionSearchObject>(e =>
+            {
+                e.SortBy(query => query.OrderByDescending(x => x.StartDate).ThenByDescending(x => x.Id));
+            });
         return services;
     }
 }

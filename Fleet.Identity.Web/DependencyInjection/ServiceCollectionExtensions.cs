@@ -36,7 +36,11 @@ public static class ServiceCollectionExtensions
             // jwt
             .AddJwtAuthentication(c =>
             {
+                // decrypts the secret as it is stored in the configuration; AesEncrypter cannot read that value.
+                // SymmetricEncrypter is removed in v7: store a new secret, encrypted with AesEncrypter, before upgrading
+#pragma warning disable CS0618
                 var encrypter = new SymmetricEncrypter();
+#pragma warning restore CS0618
                 var secretKey = options.SecretKey;
                 if (string.IsNullOrWhiteSpace(secretKey))
                 {

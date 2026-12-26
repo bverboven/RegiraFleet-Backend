@@ -14,7 +14,7 @@ The headline feature of this sample is **database portability**: the exact same 
 | 📦 Package sources | [Regira/Regira-Packages](https://github.com/Regira/Regira-Packages) |
 | 🍳 Sibling demo (PIM) | [Regira/Regira-PIM-Backend](https://github.com/Regira/Regira-PIM-Backend) |
 
-> ⚠️ **A valid license for Regira Entities is required to run this example.** You can request one — including a free trial — at [regira.com/licensing?product=regira.entities](https://regira.com/licensing?product=regira.entities#request). See [License](#license) for details.
+> ℹ️ **No license key is needed to run this example for development, evaluation or tests.** Production use above the Community terms needs a plan. See [License](#license) for details.
 
 ---
 
@@ -22,13 +22,13 @@ The headline feature of this sample is **database portability**: the exact same 
 
 | Layer | Technology |
 |---|---|
-| Framework | .NET 10 / ASP.NET Core |
+| Framework | .NET 11 / ASP.NET Core |
 | ORM | [Entity Framework Core](https://www.nuget.org/packages/microsoft.entityframeworkcore/) |
 | Databases | SQL Server · PostgreSQL · MySQL (interchangeable, see below) |
 | DTO mapping | [Mapster](https://www.nuget.org/packages/Mapster/) via `Regira.Entities.Mapping.Mapster` |
 | Authentication | JWT Bearer + ASP.NET Identity via `Regira.Security.Authentication.Web` |
 | Email | [MailGun](https://www.mailgun.com/) via `Regira.Office.Mail.MailGun` |
-| Excel export | [NPOI](https://www.nuget.org/packages/Regira.Office.Excel.NpoiMapper) / [EPPlus](https://www.nuget.org/packages/Regira.Office.Excel.EPPlus) via `Regira.Office.Excel` |
+| Excel export | [ClosedXML](https://www.nuget.org/packages/Regira.Office.Excel.ClosedXML) via `Regira.Office.Excel` |
 | API docs | OpenAPI + [Swagger UI](https://www.nuget.org/packages/Swashbuckle.AspNetCore.SwaggerUI) |
 | Logging | [Serilog](https://www.nuget.org/packages/Serilog) |
 
@@ -367,7 +367,7 @@ dotnet run --project Fleet.Manager.API
 # docs at  https://localhost:<port>/swagger
 ```
 
-> ⚠️ **A license for Regira Entities is required to run this example.** See [License](#license) below.
+> ℹ️ No Regira Entities license key is needed for development. See [License](#license) below.
 
 ---
 
@@ -397,18 +397,18 @@ Obtain a token via the identity endpoints (`/account/login`). Claims are scoped 
 | [`Regira.DAL.EFcore`](https://www.nuget.org/packages/Regira.DAL.EFcore) | EF Core conventions, interceptors, helpers |
 | [`Regira.Security.Authentication.Web`](https://www.nuget.org/packages/Regira.Security.Authentication.Web) | JWT bearer setup |
 | [`Regira.Office.Mail.MailGun`](https://www.nuget.org/packages/Regira.Office.Mail.MailGun) | Transactional email |
-| [`Regira.Office.Excel.EPPlus`](https://www.nuget.org/packages/Regira.Office.Excel.EPPlus) / [`Regira.Office.Excel.NpoiMapper`](https://www.nuget.org/packages/Regira.Office.Excel.NpoiMapper) | Excel export |
+| [`Regira.Office.Excel.ClosedXML`](https://www.nuget.org/packages/Regira.Office.Excel.ClosedXML) | Excel export |
 | [`Npgsql.EntityFrameworkCore.PostgreSQL`](https://www.nuget.org/packages/Npgsql.EntityFrameworkCore.PostgreSQL) · [`Pomelo.EntityFrameworkCore.MySql`](https://www.nuget.org/packages/Pomelo.EntityFrameworkCore.MySql) · [`Microsoft.EntityFrameworkCore.SqlServer`](https://www.nuget.org/packages/Microsoft.EntityFrameworkCore.SqlServer) | The three EF Core database providers |
 
 ---
 
 ## License
 
-The sample code in this repository is licensed under the **MIT License** — see [LICENSE](LICENSE). The referenced Regira NuGet packages keep their own licenses (most are Apache-2.0; the Entities registration packages are commercially licensed with a free tier).
+The sample code in this repository is licensed under the **MIT License** — see [LICENSE](LICENSE). The referenced Regira NuGet packages keep their own licenses (most are Apache-2.0; the Entities registration packages are commercially licensed, with a free Community license).
 
-This example registers more entities than the free tier covers (5 simple + 2 complex), so the **Regira Entities** framework requires a valid license to run it. Without a license key the API will not start (unless validation is explicitly skipped during local development).
+**Regira Entities** has no limit on the number of entity registrations and starts without a license key. Development, evaluation and tests are free. Production use is free under the Community license for organizations that meet its terms; every other organization needs a plan. In Production, a missing key logs a warning.
 
-You can request a license — including a **free trial** — here:
+More about the terms and how to request a key:
 
 ➡️ **[regira.com/licensing?product=regira.entities](https://regira.com/licensing?product=regira.entities#request)**
 
@@ -416,5 +416,3 @@ Once you have a key, provide it via either:
 
 - `Regira:LicenseKey` in `appsettings.json`, or
 - the `Regira__LicenseKey` environment variable.
-
-For local development only, set `REGIRA_LICENSE_SKIP_VALIDATION=true` to bypass validation.

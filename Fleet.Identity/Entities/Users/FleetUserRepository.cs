@@ -4,11 +4,11 @@ using Microsoft.EntityFrameworkCore;
 using Regira.DAL.Paging;
 using Regira.Entities.Models;
 using Regira.Entities.QueryBuilders.Abstractions;
+using Regira.Entities.Services;
 using Regira.Entities.Services.Abstractions;
 using Regira.Fleet.Identity.Data;
 using Regira.Fleet.Identity.Models.Users;
 using Regira.Fleet.Identity.Models.Users.Claims;
-using Regira.Utilities;
 
 namespace Regira.Fleet.Identity.Entities.Users;
 
@@ -62,7 +62,10 @@ public class FleetUserRepository(AccountsContextBase dbContext, UserManager<Flee
         return query;
     }
     public IQueryable<FleetUser> Filter(IQueryable<FleetUser> query, IList<FleetUserSearchObject?> searchObjects, CancellationToken cancellationToken = default)
-        => searchObjects.Aggregate((IQueryable<FleetUser>?)null, (r, so) => r == null ? Filter(query, so) : r.Union(Filter(query, so))) ?? query;
+        // an empty list filters as one null search object, so the registered filters always run
+        => (searchObjects.Count == 0 ? [null] : searchObjects)
+            .Select(so => Filter(query, so))
+            .Aggregate((a, b) => a.Union(b));
     public IQueryable<FleetUser> AddIncludes(IQueryable<FleetUser> query, FleetUserIncludes? includes, CancellationToken cancellationToken = default)
     {
         if (includes != null)
@@ -98,10 +101,8 @@ public class FleetUserRepository(AccountsContextBase dbContext, UserManager<Flee
         var result = string.IsNullOrWhiteSpace(item.NewPassword)
             ? await userManager.CreateAsync(item)
             : await userManager.CreateAsync(item, item.NewPassword);
-        if (result.Succeeded)
-        {
-            await Modify(model, item);
-        }
+        ThrowIfRefused(result, model);
+        await Modify(model, item);
     }
     public async Task<FleetUserModel?> Modify(FleetUserModel model, CancellationToken cancellationToken = default)
     {
@@ -137,7 +138,7 @@ public class FleetUserRepository(AccountsContextBase dbContext, UserManager<Flee
         var user = await userManager.FindByIdAsync(item.Id);
         if (user != null)
         {
-            await userManager.DeleteAsync(user);
+            ThrowIfRefused(await userManager.DeleteAsync(user), item);
         }
     }
 
@@ -151,10 +152,6 @@ public class FleetUserRepository(AccountsContextBase dbContext, UserManager<Flee
         if (original != null)
         {
             dbContext.Entry(original).CurrentValues.SetValues(model);
-            if (!string.IsNullOrWhiteSpace(model.NewPassword))
-            {
-                original.PasswordHash = userManager.PasswordHasher.HashPassword(original, model.NewPassword);
-            }
         }
         if (model.UserClaims?.Any() == true)
         {
@@ -178,11 +175,33 @@ public class FleetUserRepository(AccountsContextBase dbContext, UserManager<Flee
         {
             entry.State = EntityState.Modified;
         }
-        var result = await userManager.UpdateAsync(item);
-        if (!result.Succeeded)
+        // a new password goes through Identity: its validators run and the security stamp changes; both calls save the whole user
+        var result = string.IsNullOrWhiteSpace(model.NewPassword)
+            ? await userManager.UpdateAsync(item)
+            : await userManager.ResetPasswordAsync(item, await userManager.GeneratePasswordResetTokenAsync(item), model.NewPassword);
+        ThrowIfRefused(result, model);
+    }
+    // what Identity refuses (a taken name or e-mail, a weak password) answers 400 on the field it is about
+    static void ThrowIfRefused(IdentityResult result, FleetUserModel model)
+    {
+        if (result.Succeeded)
         {
-            throw new Exception(result.Errors.FirstOrDefault()?.Code);
+            return;
         }
+
+        throw new EntityInputException<FleetUserModel>("Invalid user")
+        {
+            Item = model,
+            InputErrors = result.Errors
+                .GroupBy(e => e.Code switch
+                {
+                    _ when e.Code.StartsWith("Password") => nameof(model.NewPassword),
+                    _ when e.Code.EndsWith("Email") => nameof(model.Email),
+                    _ when e.Code.EndsWith("UserName") => nameof(model.UserName),
+                    _ => e.Code
+                })
+                .ToDictionary(g => g.Key, g => string.Join(" ", g.Select(e => e.Description)))
+        };
     }
     public Task Modify(FleetUserModel item, FleetUser original)
     {
@@ -231,6 +250,5 @@ public class FleetUserRepository(AccountsContextBase dbContext, UserManager<Flee
 
 
     protected FleetUserSearchObject? Convert(object? so)
-        => so == null ? null
-            : so as FleetUserSearchObject ?? ObjectUtility.Create<FleetUserSearchObject>(so);
+        => SearchObjectCoercion.Coerce<FleetUserSearchObject>(so);
 }
